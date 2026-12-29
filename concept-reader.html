@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept formation reader | Jennifer C. Palmer, Ph.D.</title>
+<meta name="description" content="A tool by Jennifer Palmer, Ph.D., for reading texts for concepts in formation. Shown with a finished example on AI in higher education.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#160f1b);--ink:light-dark(#1d1424,#f3ecf6);--soft:light-dark(#66596e,#b8abc0);--line:light-dark(#dcd3e1,#40324a);--field:light-dark(#f6f1f8,#221829);
+--head:light-dark(#3a1550,#260c36);--headink:#fff;--headsoft:#d9c6e4;
+--a:light-dark(#c9401b,#ff8661);--b:light-dark(#0f6f80,#4fc3d6);--abg:light-dark(#fde6de,#4a2016);--bbg:light-dark(#d9eff3,#0f3b45);--key:#ffd23f;--keyink:#1d1424}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:22px;line-height:1.15}h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;text-wrap:balance}h3{font-size:19px;line-height:1.25}
+q,.word{font-family:Newsreader,Georgia,serif}q{font-size:18px;line-height:1.4;quotes:"“" "”"}.word{font-size:22px;font-weight:600;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--key);color:var(--keyink);border-color:var(--key)}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.link{border:0;padding:0;min-height:32px;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}textarea{min-height:130px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+.band{padding:clamp(24px,3.4vw,44px) max(16px,4vw)}.in{max-width:1240px;margin:auto}
+header{background:var(--head);color:var(--headink);padding-bottom:20px}header :focus-visible{outline-color:var(--key)}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px max(16px,4vw)}.top h1{flex:1 1 220px}
+.top select{width:auto;max-width:300px;flex:1 1 180px}.top select,.top button{background:transparent;border-color:#8b68a0;color:#fff}.top option{color:#1d1424;background:#fff}
+.scroll{overflow-x:auto}
+#arch{display:flex;gap:14px;padding:4px max(16px,4vw) 6px;min-width:max-content;align-items:center;margin:0;list-style:none}
+#arch li{position:relative;display:grid;gap:6px}#arch li+li::before{content:"";position:absolute;left:-14px;top:50%;width:14px;height:2px;background:#8b68a0}
+#arch button{width:103px;text-align:left;padding:8px 10px;background:#ffffff14;border:1.5px solid #8b68a0;color:#fff;font-size:15px;line-height:1.2;display:block}
+#arch button small{display:block;font-weight:400;font-size:13px;color:var(--headsoft)}
+#arch button.done{background:#ffffff2b;border-color:#d9c6e4}#arch button.next{background:var(--key);border-color:var(--key);color:var(--keyink)}#arch button.next small{color:var(--keyink)}
+#arch button[aria-current]{outline:3px solid #fff;outline-offset:2px}#arch .you button{border-radius:24px;border-style:dashed}
+#bar{background:var(--field);border-bottom:1px solid var(--line);padding:12px max(16px,4vw);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}#bar p{flex:1 1 260px}#bar.err p{color:var(--a);font-weight:600}
+.lead{max-width:68ch;margin-top:10px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}.sm{font-size:14px}
+/* map */
+#mapwrap{position:relative;min-width:780px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1.15fr) minmax(0,.95fr);gap:0 74px;align-items:center;margin-top:24px}
+#edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.col{display:grid;gap:16px;position:relative}.colh{font-weight:600;font-size:14px;color:var(--soft);align-self:start}
+.node{display:block;width:100%;text-align:left;padding:11px 13px;background:var(--bg);line-height:1.25;font-weight:600}
+.node.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.node.out{opacity:.38}.node.maybe{border-style:dashed}
+.split{display:grid;grid-template-columns:var(--l,1fr) var(--r,1fr);height:9px;border-radius:5px;overflow:hidden;margin-top:8px;background:var(--line)}.split i:first-child{background:var(--a)}.split i:last-child{background:var(--b)}
+.poles{display:grid;padding:0;overflow:hidden;border-width:0;font-size:17px}.poles span{padding:18px 16px}.poles span:first-child{background:var(--abg)}.poles span:last-child{background:var(--bbg)}.poles b{display:block;font-size:14px;font-weight:600}.poles span:first-child b{color:var(--a)}.poles span:last-child b{color:var(--b)}
+.unit{background:var(--key);color:var(--keyink);border-color:var(--key);font-size:18px;padding:20px 16px}
+.empty{border:1.5px dashed var(--line);border-radius:8px;padding:16px;color:var(--soft);font-size:15px}
+/* lists */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 32px}
+.voice{padding:16px 18px;border-radius:10px}.voice.a{background:var(--abg)}.voice.b{background:var(--bbg)}.voice>b{display:block;margin-bottom:8px}.voice.a>b{color:var(--a)}.voice.b>b{color:var(--b)}
+.voice ul,.plain{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+cite{display:block;font-style:normal;font-size:14px;color:var(--soft);margin-top:3px}.voice cite{color:inherit;opacity:.8}
+article{padding:26px 0;border-top:1px solid var(--line);display:grid;gap:14px}article:first-of-type{border-top:0}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--field);border:1px solid var(--line)}.tag.yes{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.no{text-decoration:line-through}
+.bad{color:var(--a);font-weight:600;font-size:14px}
+dl{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:8px 18px;margin:0}dt{font-weight:600}dd{margin:0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--soft)}
+.pull{display:grid;grid-template-columns:var(--l) var(--m) var(--r);height:26px;border-radius:6px;overflow:hidden;background:var(--line)}.pull i:nth-child(1){background:#7b3f98}.pull i:nth-child(3){background:var(--key)}
+.pl{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-top:4px}.pl span:last-child{text-align:right}
+.ctx{font-family:Newsreader,Georgia,serif;font-size:17px;background:var(--field);padding:14px 16px;border-radius:8px;white-space:pre-wrap;margin-top:8px}mark{background:var(--key);color:var(--keyink)}
+dialog{width:min(680px,calc(100vw - 24px));max-height:90dvh;border:0;border-radius:14px;padding:24px;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#160f1bb0}dialog form{display:grid;gap:16px;margin-top:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:14px;font-weight:600;color:var(--soft)}}
+#newstudy,#pick,#nextgo,[data-do],[data-st],[data-fix],[data-del],[data-read]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><h1>Concept formation reader</h1><select id="pick" aria-label="Study"></select><button id="newstudy">New study</button><button id="report">Report</button></div>
+<div class="scroll"><ol id="arch" aria-label="Architecture of the algorithm"></ol></div>
+</header>
+<p class="sm" style="background:var(--head);color:var(--headsoft);padding:0 max(16px,4vw) 16px">Method by Jennifer Palmer, Ph.D., integrating Engeström’s concept formation and Bakhtin’s dialogic imagination. Shown here with a finished example: three texts from early 2026 on AI in higher education.</p><div id="bar" role="status"><p>Opening your studies…</p></div>
+<main id="view"></main>
+
+<dialog id="dtext" aria-labelledby="dth"><h3 id="dth">Add a text</h3>
+<form id="ftext"><div class="seg" role="group" aria-label="How to add it"><button type="button" data-way="file" class="on">Upload files</button><button type="button" data-way="paste">Paste</button><button type="button" data-way="web">Web page</button></div>
+<label id="wfile">Files (PDF, Word, web page file or plain text)<input type="file" id="files" multiple accept=".pdf,.docx,.txt,.md,.html,.htm"></label>
+<div id="wweb" hidden><label>Web page link<input id="tlink" type="url" placeholder="https://"></label><p class="sm soft" style="margin-top:8px">This page isn’t able to open other websites. Open the link, select everything on it, copy it, and paste it below. The link stays with the text.</p></div>
+<div id="wpaste" hidden><label>Text<textarea id="tbody"></textarea></label></div>
+<div id="wmeta" class="two" hidden><label>Title<input id="ttitle"></label><label>Author or organization<input id="tauthor"></label><label>Date<input id="tdate" placeholder="March 2026"></label></div>
+<p id="terr" class="bad" role="alert"></p><div class="row"><button class="go" id="tsave">Add</button><button type="button" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="dstudy" aria-labelledby="dsh"><h3 id="dsh">New study</h3><form id="fstudy"><label>Name<input id="sname" required></label><label>What do you want to find out? (optional)<textarea id="sq"></textarea></label><div class="row"><button class="go">Create</button><button type="button" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="dfix" aria-labelledby="dfh"><h3 id="dfh">Correct this proposal</h3><form id="ffix"><label>Word (leave empty if none)<input id="xword"></label><label>One side of the contradiction<input id="xa" required></label><label>The other side<input id="xb" required></label><label>Why you changed it (optional)<textarea id="xnote"></textarea></label><div class="row"><button class="go">Save and confirm</button><button type="button" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="dconc" aria-labelledby="dch"><h3 id="dch">Confirm the reading</h3><form id="fconc"><label>One side of the contradiction<input id="ca" required></label><label>The other side<input id="cb" required></label><label>Smallest unit<textarea id="cu" required></textarea></label><label>Your reason, or what you know from practice (optional)<textarea id="cnote"></textarea></label><div class="row"><button class="go">Confirm</button><button type="button" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="dcarry" aria-labelledby="dcah"><h3 id="dcah">Carry to another field</h3><form id="fcarry"><label>Field to compare with<select id="cwhich"><option value="home">Home care (Engeström’s study)</option><option value="other">Another field</option></select></label><div id="cother" hidden><label>Name of the field<input id="cfield"></label><label style="margin-top:14px">Source material about it<textarea id="cmat"></textarea></label><p class="sm soft">Paste a case, report or notes. The comparison uses only what you put here.</p></div><p id="cerr" class="bad" role="alert"></p><div class="row"><button class="go">Compare</button><button type="button" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="drep" aria-labelledby="drh"><h3 id="drh">Report</h3><div class="row" style="margin:14px 0"><button class="go" id="rsave" hidden>Save file</button><button id="rcopy">Copy text</button><button data-close>Close</button></div><pre id="rtext" class="scroll sm" style="white-space:pre-wrap"></pre></dialog>
+<dialog id="dask" aria-labelledby="dah"><h3 id="dah"></h3><div class="row" style="margin-top:18px"><button id="askyes" class="on"></button><button data-close>Cancel</button></div></dialog>
+
+<script>
+window.EXAMPLE = {"studies/ai-higher-ed": {"title": "Example: AI in higher education", "question": "How do three texts from early 2026 shape the discourse on AI in higher education?", "created": 1798566377698, "example": 1798569767495}, "studies/ai-higher-ed/texts/t1": {"title": "2026 Trends in Higher Education", "short": "Hanover trends", "author": "Hanover Research", "date": "2026", "kind": "PDF", "frame": {"speaker": "A research company", "audience": "Campus leaders, who are also its customers", "kind": "Trends report that ends by inviting readers to see its services"}, "activity": "Colleges deciding how to respond to pressure on jobs, money, programs and AI.", "contributed": "It brings the language of business management into the discourse, and asks for one shared framework.", "voices": [{"speaker": "Hanover", "language": "Risk and compliance", "word": "policy", "quote": "the absence of clear institutional guidance for AI poses a growing risk", "meaning": "A policy is a rule the institution sets for everyone.", "pull": "one", "answers": "AI use that is already happening without shared rules", "page": 10}, {"speaker": "Hanover", "language": "Business management", "word": "value", "quote": "students increasingly gauge institutional value based on job and career relevance over academic rigor or tradition", "meaning": "Value is what students and employers get back from a degree.", "pull": "none", "answers": "Falling public confidence in degrees", "page": 6}, {"speaker": "Hanover", "language": "Academic mission", "word": "excellence", "quote": "preserve academic breadth and excellence", "meaning": "Value is learning and academic quality.", "pull": "none", "answers": "The worry that cost will decide which programs survive", "page": 18}, {"speaker": "Hanover", "language": "Business management", "word": "human-centered", "quote": "To fully leverage AI’s human-centered decision-making across campuses", "meaning": "Human-centered describes AI itself.", "pull": "one", "answers": "", "page": 10}, {"speaker": "Hanover", "language": "Academic mission", "word": "human", "quote": "preserve human decision-making, critical thinking, and ethical values", "meaning": "People’s judgment has to be protected from AI.", "pull": "one", "answers": "The fear that AI will replace human judgment", "page": 12}, {"speaker": "Hanover", "language": "Business management", "word": "opportunity", "quote": "unprecedented opportunity", "meaning": "Change is a benefit to be taken up.", "pull": "one", "answers": "", "page": 3}, {"speaker": "Hanover", "language": "Academic mission", "word": "values", "quote": "without losing sight of their values", "meaning": "Leaders can change and stay true to their purpose.", "pull": "one", "answers": "A worry, never stated, that they might not", "page": 3}, {"speaker": "A University of Virginia dean", "language": "Academic mission", "word": "process", "quote": "not solely an analytical or financial process", "meaning": "Decisions about programs are also about purpose.", "pull": "many", "answers": "The view that program decisions are about money", "page": 20}, {"speaker": "Hanover", "language": "Business management", "word": "advantage", "quote": "strategic competitive advantage", "meaning": "A college competes, and data helps it win.", "pull": "one", "answers": "", "page": 25}], "strains": [{"part": "object", "a": "education as economic return", "b": "education as learning in itself", "quote": "students increasingly gauge institutional value based on job and career relevance over academic rigor or tradition", "note": "Both demands belong to what a college is for.", "latent": false, "page": 6}, {"part": "rules", "a": "AI use is spreading", "b": "no shared rule guides it", "quote": "the absence of clear institutional guidance for AI poses a growing risk", "note": "The new tool has arrived before the rules.", "latent": false, "page": 10}], "order": 1, "chars": 47427, "parts": 0, "dropV": 0, "dropX": 0, "joined": true, "link": "", "excerpt": true}, "studies/ai-higher-ed/texts/t2": {"title": "The Impact of AI on Work in Higher Education", "short": "EDUCAUSE survey", "author": "Jenay Robert, EDUCAUSE", "date": "January 2026", "kind": "Word", "frame": {"speaker": "A professional association", "audience": "Institutions and their staff", "kind": "Survey report, 1,960 responses"}, "activity": "College staff and faculty taking AI into their daily work.", "contributed": "It is the only text that brings in working staff, and the only one that shows AI adding work as well as relieving it.", "voices": [{"speaker": "EDUCAUSE", "language": "Risk and compliance", "word": "policies", "quote": "Work-related AI policies and guides are lagging behind AI adoption", "meaning": "A policy is a guide that should catch up with practice.", "pull": "one", "answers": "Staff already using AI on their own", "page": null}, {"speaker": "EDUCAUSE", "language": "Risk and compliance", "word": "policies", "quote": "Inconsistent policies for staff, faculty, and students", "meaning": "Different rules for different groups are a problem.", "pull": "one", "answers": "", "page": null}, {"speaker": "A survey respondent", "language": "Business management", "word": "value", "quote": "the business outcome value that’s needed to justify the investment", "meaning": "Value is what a tool pays back.", "pull": "one", "answers": "Doubt about whether AI is worth its cost", "page": null}, {"speaker": "A survey respondent", "language": "Working staff", "word": "human", "quote": "not including a human in the loop", "meaning": "A person must stay part of the decision.", "pull": "many", "answers": "The fear of being replaced", "page": null}, {"speaker": "EDUCAUSE", "language": "Business management", "word": "opportunity", "quote": "offloading administrative burdens and mundane tasks", "meaning": "The opportunity is time given back to people.", "pull": "one", "answers": "", "page": null}, {"speaker": "EDUCAUSE", "language": "Business management", "word": "opportunity", "quote": "a significant opportunity for institutions", "meaning": "The opportunity is a problem not yet solved: few measure the return.", "pull": "one", "answers": "Doubt about whether AI is worth its cost", "page": null}, {"speaker": "EDUCAUSE", "language": "Business management", "word": "ROI", "quote": "enthusiasm for AI tools is outweighing a strategic approach to measuring ROI", "meaning": "Enthusiasm has run ahead of proof.", "pull": "one", "answers": "", "page": null}, {"speaker": "A survey respondent", "language": "Working staff", "word": "use case", "quote": "I am still waiting for a use case that exceeds what we have already or reduces our costs.", "meaning": "AI has not yet shown its worth in this person’s work.", "pull": "many", "answers": "Promises made for AI", "page": null}], "strains": [{"part": "division of labor", "a": "AI should relieve work", "b": "AI also adds work", "quote": "offloading administrative burdens and mundane tasks", "note": "65% see promise here.", "latent": true, "page": null}, {"part": "division of labor", "a": "AI should relieve work", "b": "AI also adds work", "quote": "being asked to take on more work", "note": "The report gives this in another section and never names the conflict.", "latent": true, "page": null}, {"part": "division of labor", "a": "AI should relieve work", "b": "learning AI takes time people lack", "quote": "lack of time to learn new skills", "note": "46% name this as a barrier.", "latent": true, "page": null}], "order": 2, "chars": 30268, "parts": 0, "dropV": 0, "dropX": 0, "joined": true, "link": "", "excerpt": true}, "studies/ai-higher-ed/texts/t3": {"title": "AI Broke College Assessment. One University Believes It’s Got a Fix.", "short": "Sydney article", "author": "Emmy Martin, The Chronicle of Higher Education", "date": "March 23, 2026", "link": "https://www.chronicle.com/article/ai-broke-college-assessment-one-university-believes-its-got-a-fix", "kind": "Word", "frame": {"speaker": "A journalist, with professors and university leaders", "audience": "People who work in higher education", "kind": "News article with interviews"}, "activity": "A university redesigning how it assesses students once AI can do the finished work.", "contributed": "It brings faculty judgment and the word “detect” into the discourse, and moves the question from catching AI use to seeing what a student has learned.", "voices": [{"speaker": "Marc Watkins", "language": "Faculty autonomy", "word": "policy", "quote": "Going to a policy that says that every professor can use AI is telling people that there is no policy", "meaning": "One word holds both a shared rule and the lack of one.", "pull": "many", "answers": "Colleges that leave the rules to each professor", "page": null}, {"speaker": "C. Edward Watson", "language": "Faculty autonomy", "word": "policy", "quote": "There’s really not a blanket policy that would apply to every assignment on a given campus", "meaning": "A policy leaves the choice to each professor.", "pull": "many", "answers": "Calls for one rule for all", "page": null}, {"speaker": "Danny Liu", "language": "Policing", "word": "detect", "quote": "if we tried to AI-proof assignments or detect AI, we would always be on the back foot", "meaning": "Detecting is catching misuse.", "pull": "none", "answers": "The failed effort to catch AI use", "page": null}, {"speaker": "Danny Liu", "language": "Teaching", "word": "detect", "quote": "then we need to detect that capability through good assessments", "meaning": "Detecting is seeing what a student has learned.", "pull": "one", "answers": "The failed effort to catch AI use", "page": null}, {"speaker": "Danny Liu", "language": "Policing", "word": "police", "quote": "We shouldn’t think of ourselves as the police trying to catch students", "meaning": "Teaching is not policing.", "pull": "none", "answers": "A charge the article has not quoted", "page": null}, {"speaker": "Danny Liu", "language": "Business management", "word": "trust", "quote": "they don’t know they can trust universities anymore", "meaning": "Employers doubt what a degree proves.", "pull": "one", "answers": "", "page": null}, {"speaker": "Emmy Martin", "language": "Academic mission", "word": "university", "quote": "Certifying knowledge? Training workers? Cultivating thinkers?", "meaning": "The purpose of a university is an open question.", "pull": "many", "answers": "", "page": null}, {"speaker": "Emmy Martin", "language": "Faculty autonomy", "word": "autonomy", "quote": "strong norms around faculty autonomy", "meaning": "Professors decide how their courses work.", "pull": "many", "answers": "", "page": null}, {"speaker": "Adam Bridgeman", "language": "Teaching", "word": "assessing", "quote": "We say we teach critical thinking, but were we assessing critical thinking?", "meaning": "What is taught and what is tested may differ.", "pull": "none", "answers": "", "page": null}], "strains": [{"part": "rules", "a": "one shared rule", "b": "each professor’s judgment", "quote": "leaving the policymaking and policing to professors themselves", "note": "Rules are needed, and so is local judgment.", "latent": false, "page": null}, {"part": "subjects", "a": "faculty as police", "b": "faculty as teachers", "quote": "We shouldn’t think of ourselves as the police trying to catch students", "note": "The same person is asked to do both.", "latent": false, "page": null}, {"part": "object", "a": "learning", "b": "proof of learning that others trust", "quote": "they don’t know they can trust universities anymore", "note": "A degree has to hold both.", "latent": false, "page": null}], "order": 3, "chars": 8177, "parts": 0, "dropV": 0, "dropX": 0, "joined": true, "excerpt": true}, "studies/ai-higher-ed/proposals/p1": {"order": 1, "case": 1, "word": "policy", "a": "one shared rule", "b": "each professor’s judgment", "part": "rules", "reading": "The word promises a common rule while people use it for leaving the choice open.", "other": "This is a delay, not a contradiction: policies are behind and may simply catch up.", "strength": "Strong", "evidence": [{"ref": "t1.v1", "side": "a"}, {"ref": "t2.v1", "side": "a"}, {"ref": "t2.v2", "side": "a"}, {"ref": "t3.v2", "side": "b"}, {"ref": "t3.v1", "side": "both"}, {"ref": "t3.x1", "side": "both"}], "status": "confirmed", "note": ""}, "studies/ai-higher-ed/proposals/p2": {"order": 2, "case": 1, "word": "value", "a": "education as an economic return", "b": "learning in itself", "part": "object", "reading": "It sits in the purpose of the activity, which Engeström calls the primary contradiction.", "other": "The two are compatible, and good learning is what produces the return.", "strength": "Strong", "evidence": [{"ref": "t1.v2", "side": "both"}, {"ref": "t2.v3", "side": "a"}, {"ref": "t1.v3", "side": "b"}, {"ref": "t3.v7", "side": "both"}], "status": "confirmed", "note": ""}, "studies/ai-higher-ed/proposals/p3": {"order": 3, "case": 1, "word": "detect", "a": "policing students", "b": "teaching them", "part": "subjects", "reading": "Liu keeps the policing word and gives it a new object: the learning.", "other": "“Detect” is only a synonym for “measure” in the second use.", "strength": "Strong", "evidence": [{"ref": "t3.v3", "side": "a"}, {"ref": "t3.v4", "side": "b"}, {"ref": "t3.v5", "side": "both"}, {"ref": "t3.x2", "side": "both"}], "status": "confirmed", "note": ""}, "studies/ai-higher-ed/proposals/p4": {"order": 4, "case": 1, "word": "human-centered", "a": "efficiency through AI", "b": "human judgment", "part": "tools", "reading": "The phrase describes AI in one place and protects people from it in another.", "other": "The first phrase is loose wording, and Hanover means people deciding with AI’s help.", "strength": "Moderate", "evidence": [{"ref": "t1.v4", "side": "a"}, {"ref": "t1.v5", "side": "b"}, {"ref": "t2.v4", "side": "b"}], "status": "confirmed", "note": ""}, "studies/ai-higher-ed/proposals/p5": {"order": 5, "case": 1, "word": "opportunity", "a": "promoting AI", "b": "first showing that it works", "part": "tools", "reading": "The word names a benefit in one place and an unsolved problem in another.", "other": "This is the usual courtesy of report writing and says little about the activity.", "strength": "Moderate", "evidence": [{"ref": "t1.v6", "side": "a"}, {"ref": "t2.v5", "side": "a"}, {"ref": "t2.v6", "side": "b"}, {"ref": "t2.v7", "side": "b"}], "status": "confirmed", "note": ""}, "studies/ai-higher-ed/proposals/p6": {"order": 6, "case": 3, "word": "", "a": "AI is meant to relieve work", "b": "it also adds work", "part": "division of labor", "reading": "The report gives both facts in separate sections and never names the conflict.", "other": "The extra work is a short-term cost of learning new tools.", "strength": "Moderate", "evidence": [{"ref": "t2.x1", "side": "a"}, {"ref": "t2.x2", "side": "b"}, {"ref": "t2.x3", "side": "b"}], "status": "confirmed", "note": ""}, "studies/ai-higher-ed/proposals/p7": {"order": 7, "case": 2, "word": "assess", "a": "measuring program costs", "b": "judging student learning", "part": "", "reading": "Hanover uses it for program costs, the Sydney article for student learning. Nothing pulls against itself.", "other": "", "strength": "", "evidence": [], "status": "sorted", "note": ""}, "studies/ai-higher-ed/proposals/p8": {"order": 8, "case": 4, "word": "AI is here to stay", "a": "", "b": "", "part": "", "reading": "None of the three argues for keeping AI out.", "other": "", "strength": "", "evidence": [], "status": "sorted", "note": ""}, "studies/ai-higher-ed/steps/trace": {"at": 1798566377698, "sig": "p1one shared ruleeach professor’s judgment6|p2education as an economic returnlearning in itself4|p3policing studentsteaching them4|p4efficiency through AIhuman judgment3|p5promoting AIfirst showing that it works4|p6AI is meant to relieve workit also adds work3", "items": [{"id": "p1", "answers": "AI use that is already happening without shared rules.", "manner": "mixed", "why": "Hanover repeats the word as given; some faculty voices push back on it.", "type": "classification", "movement": "These texts are too close in date to show movement."}, {"id": "p2", "answers": "Falling public confidence in degrees and pressure from legislators.", "manner": "recited", "why": "It mostly arrives in the language of return on investment.", "type": "system", "movement": "These texts are too close in date to show movement."}, {"id": "p3", "answers": "The failed effort to catch AI use.", "manner": "retold", "why": "Liu gives the word a new object.", "type": "process", "movement": "A 2023 Sydney page used detection only for software that looks for AI writing. In the 2026 article the word also covers seeing what a student has learned."}, {"id": "p4", "answers": "The fear that AI will replace human judgment.", "manner": "recited", "why": "Hanover uses it without defining it.", "type": "unsettled", "movement": "These texts are too close in date to show movement."}, {"id": "p5", "answers": "Doubt about whether AI is worth its cost.", "manner": "recited", "why": "It is mostly a familiar phrase in reports.", "type": "unsettled", "movement": "These texts are too close in date to show movement."}, {"id": "p6", "answers": "There is no word to trace.", "manner": "not named", "why": "The report never names the conflict.", "type": "unsettled", "movement": "Nothing to trace yet."}]}, "studies/ai-higher-ed/steps/model": {"at": 1798566377699, "sig": "p1one shared ruleeach professor’s judgment6|p2education as an economic returnlearning in itself4|p3policing studentsteaching them4|p4efficiency through AIhuman judgment3|p5promoting AIfirst showing that it works4|p6AI is meant to relieve workit also adds work3", "a": "helping people learn", "b": "proving to others what they learned", "unit": "A student explains a piece of work and answers questions about it.", "statement": "A college must do both, and AI strains the link between them, because finished work no longer shows who can do what.", "other": "One shared rule against each professor’s judgment. It covers “policy” well, but not “detect” or the added work.", "uses": ["Oral defenses", "Presentations with live questioning", "Staff explaining work made with AI (our inference)"], "checks": [{"n": 1, "result": "supported", "why": "One student, one piece of work, one conversation."}, {"n": 2, "result": "partly", "why": "The same act could teach and give proof, but no text shows it doing both."}, {"n": 3, "result": "not shown", "why": "The texts don’t show this. People in the activity would have to say."}, {"n": 4, "result": "partly", "why": "Sydney lists oral defenses and live questioning. Use with staff work is our inference."}, {"n": 5, "result": "partly", "why": "It happens at Sydney, but by design."}], "fit": [{"id": "p1", "fit": "part", "why": "Shared rules matter to proof more than to learning."}, {"id": "p2", "fit": "direct", "why": "Both sides sit in what a degree is for."}, {"id": "p3", "fit": "direct", "why": "The word itself moves from policing to seeing learning."}, {"id": "p4", "fit": "part", "why": "It concerns judgment, but not proof."}, {"id": "p5", "fit": "part", "why": "By analogy: colleges also struggle to prove what AI is worth."}, {"id": "p6", "fit": "none", "why": "The reading doesn’t explain the added work."}]}, "studies/ai-higher-ed/steps/test": {"at": 1798566377700, "of": 1798566377699, "seen": ["t1", "t2", "t3"], "result": "holds in part", "why": "It fits “value” and “detect” best and doesn’t explain the added work. Sydney keeps learning with AI and secure proof in separate lanes, so the texts don’t show one act doing both.", "a": "helping people learn", "b": "proving to others what they learned", "unit": "A student explains a piece of work made with an AI advisor, and answers questions about it.", "changed": "The first unit was a student explaining how they used AI. It became explaining the work and answering questions about it, and then named the AI advisor.", "against": [{"text": "t3", "quote": "somewhat reductive", "why": "Watson finds the two-lane model too simple. Different parts of one assignment may need different rules.", "page": null}, {"text": "t3", "quote": "Students must explain how they used AI as part of such assignments", "why": "Sydney asks for this in open work, but doesn’t count open work as secure. Explaining AI use alone is not accepted as proof.", "page": null}], "gaps": ["A student defending work made with AI. None of the texts shows one.", "What students say. None of the texts quotes a student.", "What people do in practice. These are reports and interviews, not observation."]}, "studies/ai-higher-ed/steps/decision": {"at": 1798566377701, "of": 1798566377699, "status": "confirmed", "a": "helping people learn", "b": "proving to others what they learned", "unit": "A student explains a piece of work made with an AI advisor, and answers questions about it.", "note": ""}, "studies/ai-higher-ed/steps/carry": {"at": 1798566377702, "of": 1798566377701, "field": "Home care (Engeström)", "rows": [{"what": "Contradiction", "here": "Learning, and proof of learning", "there": "Safety, and autonomy (pp. 84–85)"}, {"what": "Smallest unit", "here": "Explaining work made with an AI advisor, and answering questions", "there": "Standing up from the chair (pp. 84–85)"}, {"what": "New tool", "here": "AI rules and assessment formats", "there": "The mobility agreement (p. 114)"}, {"what": "Pull of the routine", "here": "Return to catching misuse (our inference)", "there": "6 of 26 visits followed the standard script (p. 117)"}], "takes": [{"point": "Neither side can be removed", "why": "Safety and autonomy “both repel and require one another” (p. 85). Learning and proof may work the same way."}, {"point": "Judge the use, not the tool", "why": "The very same object could be used restrictively or expansively (p. 117). An AI policy could be used either way."}, {"point": "Expect slow change", "why": "The results in home care were “not quick fixes” (p. 86)."}], "shift": "“Autonomy.” In home care it belongs to the client. In the Sydney article it is used only of the faculty.", "lost": "A home care visit involves one worker and one client. A college must do this for thousands of students, and a grade carries power over them.", "question": "Where is the student’s autonomy?"}};
+</script>
+<script>
+// Shareable copy: the example comes from example.json, and each tester's work stays in their own browser.
+window.LOCAL_DB = (async () => {
+  const KEY = 'reader-docs', L = new Set(), cl = o => JSON.parse(JSON.stringify(o)); let D = {}, own = {};
+  try { own = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  let ex = {}; ex = window.EXAMPLE;
+  D = { ...ex, ...own }; for (const k in D) if (D[k] === null) delete D[k];
+  const keep = (p, v) => { own[p] = v; if (v === null && !(p in ex)) delete own[p]; try { localStorage.setItem(KEY, JSON.stringify(own)); } catch {} setTimeout(() => L.forEach(f => f()), 0); };
+  const meta = { fromCache: false, hasPendingWrites: false }, one = p => ({ id: p.split('/').pop(), exists: p in D, data: () => D[p] && cl(D[p]), metadata: meta });
+  const list = c => { const n = c.split('/').length + 1, docs = Object.keys(D).filter(k => k.startsWith(c + '/') && k.split('/').length === n).sort().map(one); return { docs, size: docs.length, empty: !docs.length, metadata: meta }; };
+  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const doc = p => ({ id: p.split('/').pop(), path: p, get: async () => one(p), set: async v => { D[p] = cl(v); keep(p, D[p]); }, delete: async () => { delete D[p]; keep(p, null); }, collection: c => col(p + '/' + c) });
+  const col = c => ({ path: c, doc: i => doc(c + '/' + (i || id())), get: async () => list(c), add: async v => { const r = doc(c + '/' + id()); await r.set(v); return r; }, onSnapshot: f => { const g = () => f(list(c)); L.add(g); setTimeout(g, 0); return () => L.delete(g); } });
+  return { doc, collection: col };
+})();
+
+</script>
+<script>
+// Reading files, and checking that every quotation really is in its text.
+const T = {
+  // Letters and digits only, with the raw position of each, so quotes match across line breaks, hyphens and columns.
+  index(raw) {
+    const map = [], pages = []; let norm = '';
+    const re = /\[\[page (\d+)\]\]/g; let m, from = 0; const spans = [];
+    while ((m = re.exec(raw))) { spans.push([from, m.index]); from = m.index + m[0].length; pages.push({ at: from, n: +m[1] }); }
+    spans.push([from, raw.length]);
+    for (const [s, e] of spans) for (let i = s; i < e; i++)
+      for (const c of raw[i].normalize('NFKD').toLowerCase()) if (/[\p{L}\p{N}]/u.test(c)) { norm += c; map.push(i); }
+    return { raw, norm, map, pages };
+  },
+  norm: s => [...String(s).normalize('NFKD').toLowerCase()].filter(c => /[\p{L}\p{N}]/u.test(c)).join(''),
+  find(ix, quote) {
+    const bits = String(quote || '').split(/…|\.\.\.|\[[^\]]*\]/).map(T.norm).filter(b => b.length > 2);
+    if (!bits.length) return null;
+    let at = 0, start = -1, end = 0;
+    for (const b of bits) { const i = ix.norm.indexOf(b, at); if (i < 0) return null; if (start < 0) start = i; at = end = i + b.length; }
+    const s = ix.map[start], e = ix.map[end - 1] + 1; let page = null;
+    for (const p of ix.pages) if (p.at <= s) page = p.n;
+    return { s, e, page };
+  },
+  around(ix, quote, n = 350) {
+    const f = T.find(ix, quote); if (!f) return null;
+    const c = s => s.replace(/\[\[page \d+\]\]/g, ' ').replace(/\s+/g, ' ');
+    return { before: c(ix.raw.slice(Math.max(0, f.s - n), f.s)), hit: c(ix.raw.slice(f.s, f.e)), after: c(ix.raw.slice(f.e, f.e + n)), page: f.page };
+  },
+  segments(raw, size = 140000) { const out = []; for (let i = 0; i < raw.length; i += size) out.push(raw.slice(i, i + size + 600)); return out; },
+  script: src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)?.dataset.ok) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.ok = 1; ok(); }; s.onerror = () => { s.remove(); no(new Error('A file reader didn’t load. Paste the text instead.')); }; document.head.append(s); }),
+  html(s) {
+    const d = new DOMParser().parseFromString(s, 'text/html');
+    d.querySelectorAll('script,style,nav,header,footer,noscript,svg,aside').forEach(e => e.remove());
+    d.querySelectorAll('p,div,li,h1,h2,h3,h4,br,tr,section,blockquote').forEach(e => e.append('\n'));
+    return { text: (d.querySelector('article,main') || d.body).textContent.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim(), title: d.title };
+  },
+  async file(f, tell) {
+    const ext = f.name.split('.').pop().toLowerCase(), title = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    if (ext === 'pdf') {
+      const base = 'lib/';
+      await T.script(base + 'pdf.min.js'); await T.script(base + 'pdf.worker.min.js'); // the worker file loaded here runs on the page itself
+      const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise; let out = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        tell?.(`Reading page ${i} of ${pdf.numPages}`);
+        const c = await (await pdf.getPage(i)).getTextContent();
+        out += `\n[[page ${i}]]\n` + c.items.map(t => t.str + (t.hasEOL ? '\n' : '')).join('');
+      }
+      if (T.norm(out).length < 40 * pdf.numPages) throw new Error(`${f.name} looks like scanned pictures, so there is little text to read. Paste its text instead.`);
+      return { title, text: out.trim(), kind: 'PDF' };
+    }
+    if (ext === 'docx') {
+      await T.script('lib/mammoth.browser.min.js');
+      return { title, text: (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value.trim(), kind: 'Word' };
+    }
+    if (ext === 'html' || ext === 'htm') { const h = T.html(await f.text()); return { title: h.title || title, text: h.text, kind: 'Web page' }; }
+    if (['txt', 'md'].includes(ext)) return { title, text: (await f.text()).trim(), kind: 'Text' };
+    throw new Error(`${f.name} isn’t a type this can read. Use PDF, Word (.docx), .html, .txt or .md.`);
+  }
+};
+if (typeof module !== 'undefined') module.exports = T;
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const arr = x => Array.isArray(x) ? x : [], str = x => typeof x === 'string' ? x.trim() : '';
+let db, sample, saver, studies = [], sid = null, study = null, texts = [], props = [], steps = {}, offs = [], raws = {};
+let out = new Set(), sel = null, view = 'map', busy = null, note = null, loaded = new Set(), editTarget = null;
+
+/* ---------- derived ---------- */
+const evid = () => { const m = {}; for (const t of texts) { arr(t.voices).forEach((v, i) => m[`${t.id}.v${i + 1}`] = { ...v, t, kind: 'voice' }); arr(t.strains).forEach((v, i) => m[`${t.id}.x${i + 1}`] = { ...v, t, kind: 'strain', speaker: '' }); } return m; };
+const open = p => p.case === 1 || p.case === 3, live = () => props.filter(p => open(p) && p.status !== 'rejected'), yes = () => props.filter(p => open(p) && p.status === 'confirmed');
+const refs = (p, E, all) => arr(p.evidence).map(e => ({ ...e, v: E[e.ref] })).filter(e => e.v && (all || !out.has(e.v.t.id)));
+const count = (p, E, tid) => { let a = 0, b = 0; for (const e of refs(p, E)) if (!tid || e.v.t.id === tid) { if (e.side !== 'b') a++; if (e.side !== 'a') b++; } return { a, b }; };
+const name = p => p.word || 'No word for it', short = t => t.short || t.title;
+const isRead = t => t.voices && t.strains, unread = () => texts.filter(t => !isRead(t)), unjoined = () => texts.filter(t => isRead(t) && !t.joined);
+const sig = () => yes().map(p => p.id + p.a + p.b + arr(p.evidence).length).join('|');
+const stale = k => steps[k] && steps[k].sig !== undefined && steps[k].sig !== sig();
+const tested = () => steps.test && steps.test.of === steps.model?.at && !texts.some(t => steps.test.seen && !steps.test.seen.includes(t.id));
+const mine = () => !study?.example || (steps.decision?.at || 0) > study.example;
+const conc = () => steps.decision?.status === 'confirmed' ? steps.decision : null;
+const reading = () => conc() || steps.model;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+
+/* ---------- what comes next ---------- */
+function next() {
+  return { v: 'map', done: 1, say: 'Every step in this example has run. Choose a text or a word in the map, or follow the steps across the top.', label: '', run: () => {} };
+  if (!sid) return { v: 'texts', say: 'Create a study to begin.', label: 'New study', run: () => $('#dstudy').showModal() };
+  if (!texts.length) return { v: 'texts', say: 'Add the texts you want to read. One is enough to start; two or more let you compare voices.', label: 'Add a text', run: addText };
+  const u = unread(); if (u.length) return { v: 'texts', say: `${u.length === 1 ? `“${short(u[0])}” hasn’t` : `${u.length} texts haven’t`} been read yet. Each text is read twice: once for its voices, once for the tensions in the activity.`, label: u.length === 1 ? 'Read it' : `Read ${u.length} texts`, run: () => work(readAll) };
+  const j = unjoined(); if (j.length) return { v: 'join', say: props.length ? `${j.length === 1 ? `“${short(j[0])}” is` : `${j.length} texts are`} read but not joined to the discourse. Decisions you’ve made will stay.` : 'The readings are ready to join: where does a double-voiced word fall on a contradiction?', label: 'Join the readings', run: () => work(join) };
+  const w = live().filter(p => p.status === 'proposed').length; if (w) return { v: 'join', say: `${w} proposal${w > 1 ? 's wait' : ' waits'} for you to confirm, correct or reject.`, label: 'Decide', run: () => go('join') };
+  if (!yes().length) return { v: 'join', say: 'No proposal is confirmed, so there is nothing to trace yet. Confirm one, or add another text.', label: 'Add a text', run: addText };
+  if (!steps.trace || stale('trace')) return { v: 'trace', say: stale('trace') ? 'The confirmed proposals changed since the last trace.' : 'Next, trace what each confirmed word is answering.', label: 'Trace', run: () => work(trace) };
+  if (!steps.model || stale('model')) return { v: 'model', say: stale('model') ? 'The confirmed proposals changed since the model was made.' : 'Next, model the contradiction they may share and its smallest unit.', label: 'Model', run: () => work(model) };
+  if (!tested()) return { v: 'test', say: 'Next, search every text for passages that count against the reading.', label: 'Test', run: () => work(test) };
+  if (!steps.decision || steps.decision.of !== steps.model.at) return { v: 'decide', say: 'The reading is tested. You decide whether it stands.', label: 'Decide', run: () => go('decide') };
+  if (steps.decision.status === 'rejected') return { v: 'model', say: 'You rejected the reading. Model it again, or add a text.', label: 'Model again', run: () => work(model) };
+  if (!steps.carry || steps.carry.of !== steps.decision.at) return { v: 'carry', say: 'The reading is confirmed. Compare it with another field to see what shifts.', label: 'Compare', run: () => carryOpen() };
+  return { v: 'map', done: 1, say: 'Every step has run. Add another text to see how it changes the discourse.', label: 'Add a text', run: addText };
+}
+
+/* ---------- drawing ---------- */
+function drawArch(n) {
+  const q = props.filter(open), s = [
+    ['map', 'Concept map', 'overview', texts.length], ['texts', 'Texts', `${texts.length} added`, texts.length && !unread().length],
+    ['listen', 'Listen', `${texts.reduce((k, t) => k + arr(t.voices).length, 0)} voices`, texts.length && !unread().length], ['tension', 'Find the tension', `${texts.reduce((k, t) => k + arr(t.strains).length, 0)} strains`, texts.length && !unread().length],
+    ['join', 'Join', `${q.length} proposed`, q.length && !unjoined().length], ['join', 'You decide', `${yes().length} confirmed`, q.length && !q.some(p => p.status === 'proposed'), 1],
+    ['trace', 'Trace', steps.trace ? `${arr(steps.trace.items).length} words` : 'not run', steps.trace && !stale('trace')], ['model', 'Model', steps.model ? '1 smallest unit' : 'not run', steps.model && !stale('model')],
+    ['test', 'Test', steps.test ? `${arr(steps.test.against).length} against` : 'not run', steps.test && tested()], ['decide', 'You decide', steps.decision ? steps.decision.status : 'waiting', !!conc(), 1],
+    ['carry', 'Carry', steps.carry ? steps.carry.field : 'not run', steps.carry && steps.carry.of === steps.decision?.at]];
+  let used = false, h = '';
+  const btn = ([v, l, c, done], i) => { const nx = !n.done && n.v === v && v !== 'map' && !used && !(v === 'join' && l === 'Join' && !unjoined().length); if (nx) used = true; return `<button data-go="${v}" class="${nx ? 'next' : done ? 'done' : ''}" ${view === v && !(i === 5) ? 'aria-current="page"' : ''}>${l}<small>${esc(c)}</small></button>`; };
+  s.forEach((x, i) => { if (i === 3) return; h += `<li class="${x[4] ? 'you' : ''}">${btn(x, i)}${i === 2 ? btn(s[3], 3) : ''}</li>`; });
+  $('#arch').innerHTML = h;
+}
+function drawBar(n) {
+  const b = $('#bar'); b.className = note?.err ? 'err' : '';
+  if (busy) b.innerHTML = `<p>${esc(busy.say)} <span class="soft" id="secs"></span></p><button id="stop">Stop</button>`;
+  else if (note) b.innerHTML = `<p>${esc(note.say)}</p><button id="ok">Dismiss</button>${n ? `<button class="go" id="nextgo">${esc(n.label)}</button>` : ''}`;
+  else b.innerHTML = `<p>${esc(n.say)}</p><button class="go" id="nextgo">${esc(n.label)}</button>`;
+  $('#nextgo')?.addEventListener('click', n.run); $('#stop')?.addEventListener('click', () => busy?.ctl.abort()); $('#ok')?.addEventListener('click', () => { note = null; draw(); });
+}
+const quote = (v, more = '') => `<li><q>${esc(v.quote)}</q><cite>${esc([v.speaker, short(v.t), v.page && 'p. ' + v.page].filter(Boolean).join(', '))} ${v.t.excerpt ? '' : `<button class="link sm" data-ctx="${esc(v.t.id)}" data-q="${esc(v.quote)}">See in text</button>`}</cite>${more}</li>`;
+const voices = (p, E) => { const r = refs(p, E), side = k => r.filter(e => e.side === k || e.side === 'both').map(e => quote(e.v, e.side === 'both' ? '<span class="sm">Both voices meet here.</span>' : '')).join('') || '<li class="sm">No passage left on this side.</li>'; return `<div class="two"><div class="voice a"><b>${esc(cap(p.a))}</b><ul>${side('a')}</ul></div><div class="voice b"><b>${esc(cap(p.b))}</b><ul>${side('b')}</ul></div></div>`; };
+const head = (t, l) => `<h2>${t}</h2>${l ? `<p class="lead">${l}</p>` : ''}`, wrap = h => `<section class="band"><div class="in">${h}</div></section>`;
+const waiting = t => `<p class="empty" style="margin-top:20px">${t}</p>`;
+
+const V = {
+  map() {
+    const E = evid(), P = live(), m = reading(), c = conc();
+    if (!texts.length) return wrap(head('No texts in this study yet', 'Add texts and the map will grow from left to right: texts, the words that carry two voices, the contradiction they point to, and the smallest unit that holds it.') + `<div class="row" style="margin-top:20px"><button class="go" data-do="add">Add a text</button></div>`);
+    const w = P.map(p => { const k = count(p, E); return `<button class="node ${sel === p.id ? 'sel' : ''} ${p.status !== 'confirmed' ? 'maybe' : ''} ${k.a + k.b ? '' : 'out'}" id="n-${p.id}" data-sel="${p.id}"><span class="word">${esc(p.word || 'No word for it')}</span><span class="split" style="--l:${k.a || .001}fr;--r:${k.b || .001}fr"><i></i><i></i></span><span class="sm soft">${k.a + k.b === 0 ? 'no passage left' : !k.a || !k.b ? 'one side only' : p.status === 'confirmed' ? (p.case === 3 ? 'latent' : 'two voices') : 'waits for you'}</span></button>`; }).join('');
+    const title = c ? `${esc(cap(c.a))}, and ${esc(c.b)}` : m?.a ? 'A contradiction is proposed, not yet confirmed' : P.length ? 'The words are found; the contradiction isn’t modeled yet' : 'The texts are in; the reading comes next';
+    return wrap(head(title, c ? `This is the contradiction ${mine() ? 'you' : 'the author'} confirmed. Choose any text or word to see the passages behind it.` : 'Choose any text or word to see the passages behind it.') +
+      `<div class="scroll"><div id="mapwrap"><svg id="edges" aria-hidden="true"></svg>
+      ${['Texts', 'Words with two voices', 'Contradiction', 'Smallest unit'].map(x => `<span class="colh">${x}</span>`).join('')}
+      <div class="col">${texts.map(t => `<div><button class="node ${sel === t.id ? 'sel' : ''} ${out.has(t.id) ? 'out' : ''}" id="n-${t.id}" data-sel="${t.id}">${esc(short(t))}</button><button class="link sm" data-out="${t.id}">${out.has(t.id) ? 'Put back' : 'Leave out'}</button></div>`).join('')}</div>
+      <div class="col">${w || '<p class="empty">Appears after the join</p>'}</div>
+      <div class="col">${m?.a ? `<button class="node poles ${c ? '' : 'maybe'}" id="n-con" data-go="model"><span><b>One side</b>${esc(cap(m.a))}</span><span><b>The other</b>${esc(cap(m.b))}</span></button>` : '<p class="empty">Appears after the model</p>'}</div>
+      <div class="col">${m?.unit ? `<button class="node unit" id="n-unit" data-go="model">${esc(m.unit)}</button>` : '<p class="empty">Appears after the model</p>'}</div></div></div>
+      <p class="sm soft" style="margin-top:14px">Orange and blue lines are the two voices in a word; thicker lines carry more passages. A dashed line to the contradiction means the word fits it only in part, and no line means it doesn’t fit.</p>`) +
+      `<section class="band" style="background:var(--field)"><div class="in" id="detail">${detail(E)}</div></section>` + informs(E);
+  },
+  texts() {
+    return wrap(`<div class="row" style="justify-content:space-between">${head('Texts')}<button data-do="add">Add a text</button></div>` + (texts.map(t => `<article><div class="row"><h3>${esc(t.title)}</h3><span class="tag">${isRead(t) ? (t.joined ? 'In the discourse' : 'Read, not joined') : 'Not read'}</span></div><p class="soft">${esc([t.author, t.date, t.kind, `about ${Math.round((t.chars || 0) / 6 / 100) * 100} words`].filter(Boolean).join(' · '))}${/^https?:\/\//.test(t.link || '') ? ` · <a href="${esc(t.link)}" target="_blank" rel="noopener">Web page</a>` : ''}</p>${t.frame ? `<dl><dt>Who speaks</dt><dd>${esc(t.frame.speaker)}</dd><dt>To whom</dt><dd>${esc(t.frame.audience)}</dd><dt>Kind of text</dt><dd>${esc(t.frame.kind)}</dd>${t.activity ? `<dt>Activity</dt><dd>${esc(t.activity)}</dd>` : ''}</dl>` : ''}<div class="row">${isRead(t) ? '' : `<button data-read="${t.id}">Read it</button>`}<button class="link" data-del="${t.id}">Remove</button></div></article>`).join('') || waiting('No texts yet.')));
+  },
+  listen() {
+    return wrap(head('Listen: the voices in each text', 'Bakhtin. Each entry is a word as one speaker uses it. The same word can appear more than once, with a different accent.') + (texts.map(t => `<article><h3>${esc(t.title)}</h3>${t.voices ? `<table class="stack"><thead><tr><th style="width:18%">Word</th><th>Passage</th><th style="width:28%">What it means here</th></tr></thead><tbody>${t.voices.map(v => `<tr><td data-l="Word"><span class="word">${esc(v.word)}</span><br><span class="sm soft">${esc(v.language)}</span></td><td data-l="Passage"><ul class="plain">${quote({ ...v, t })}</ul></td><td data-l="What it means here">${esc(v.meaning)}${v.answers ? `<br><span class="sm soft">Answers: ${esc(v.answers)}</span>` : ''}</td></tr>`).join('')}</tbody></table>${dropped(t.dropV)}` : '<p class="soft">Not read yet.</p>'}</article>`).join('') || waiting('No texts yet.')));
+  },
+  tension() {
+    return wrap(head('Find the tension: strains in the activity', 'Engeström. Two demands that belong to the same activity and pull against each other.') + (texts.map(t => `<article><h3>${esc(t.title)}</h3>${t.activity ? `<p>${esc(t.activity)}</p>` : ''}${t.strains ? `<table class="stack"><thead><tr><th style="width:16%">Part of the activity</th><th style="width:30%">Strain</th><th>Passage</th></tr></thead><tbody>${t.strains.map(v => `<tr><td data-l="Part of the activity">${esc(cap(v.part))}</td><td data-l="Strain">${esc(cap(v.a))}, or ${esc(v.b)}${v.latent ? '<br><span class="tag">Latent</span>' : ''}</td><td data-l="Passage"><ul class="plain">${quote({ ...v, t })}</ul>${v.note ? `<p class="sm soft">${esc(v.note)}</p>` : ''}</td></tr>`).join('')}</tbody></table>${dropped(t.dropX)}` : '<p class="soft">Not read yet.</p>'}</article>`).join('') || waiting('No texts yet.')));
+  },
+  join() {
+    const E = evid(), q = props.filter(open), rest = props.filter(p => !open(p));
+    return wrap(head('Join: you decide which proposals stand', 'Each one marks a place where a word with two voices falls on a contradiction. Nothing goes further until you confirm it.') +
+      (q.map(p => `<article id="p-${p.id}"><div class="row"><span class="word">${esc(p.word || 'No word for it')}</span><span class="tag ${p.status === 'confirmed' ? 'yes' : p.status === 'rejected' ? 'no' : ''}">${p.status === 'proposed' ? 'Waits for you' : cap(p.status)}</span><span class="soft sm">${esc(p.strength)} evidence${p.case === 3 ? ' · latent contradiction' : ''}${p.part ? ' · ' + esc(p.part) : ''}</span></div>${voices(p, E)}${p.reading ? `<p>${esc(p.reading)}</p>` : ''}<p><b>Other reading:</b> ${esc(p.other)}</p>${p.note ? `<p><b>Your note:</b> ${esc(p.note)}</p>` : ''}<div class="row"><button data-st="confirmed" data-p="${p.id}" class="${p.status === 'confirmed' ? 'on' : ''}">Confirm</button><button data-fix="${p.id}">Correct</button><button data-st="rejected" data-p="${p.id}" class="${p.status === 'rejected' ? 'on' : ''}">Reject</button>${p.status !== 'proposed' ? `<button class="link" data-st="proposed" data-p="${p.id}">Undo</button>` : ''}</div></article>`).join('') || waiting('Proposals appear here once the texts are read and joined.')) +
+      (rest.length ? `<article><h3>Sorted out</h3><dl>${rest.map(p => `<dt>${esc(p.word || '—')}</dt><dd>${p.case === 2 ? 'Difference of social language. ' : 'Settled. '}${esc(p.reading)}</dd>`).join('')}</dl></article>` : ''));
+  },
+  trace() {
+    const s = steps.trace; return wrap(head('Trace: what each word is answering') + (s ? arr(s.items).map(i => { const p = props.find(x => x.id === i.id); return p ? `<article><div class="row"><span class="word">${esc(name(p))}</span><span class="tag">${esc(cap(i.manner))}</span><span class="tag">${esc(cap(i.type))}</span></div><dl><dt>Answers</dt><dd>${esc(i.answers)}</dd><dt>Recited or retold</dt><dd>${esc(i.why || cap(i.manner))}</dd><dt>Movement</dt><dd>${esc(i.movement)}</dd></dl></article>` : ''; }).join('') + `<p class="sm soft">A recited word is repeated as given. A retold word is reworked in the speaker’s own way (Bakhtin, pp. 341–348). The second tag is the type of concept (Engeström, p. 77).</p>` : waiting('Runs on the proposals you confirm.')));
+  },
+  model() {
+    const m = steps.model, c = conc(), r = reading(); if (!m) return wrap(head('Model: the smallest unit') + waiting('Runs after the trace.'));
+    const L = ['The smallest and simplest starting unit', 'Carries the contradiction and a way past it', 'So common that people overlook it', 'Opens up further uses', 'Already done before anyone names it'];
+    return wrap(head(`${esc(cap(r.a))}, and ${esc(r.b)}`, esc(c ? (mine() ? 'You' : 'The author') + ' confirmed this reading. ' : 'This is a proposal until you confirm it. ') + esc(m.statement)) + `<div class="node unit" style="max-width:640px;margin-top:22px;border-radius:8px">${esc(r.unit)}</div>
+    <article style="margin-top:28px"><h3>Five checks for a germ cell (Engeström, p. 27)</h3><table class="stack"><thead><tr><th style="width:36%">Check</th><th style="width:16%">Result</th><th>Why</th></tr></thead><tbody>${arr(m.checks).map(k => `<tr><td data-l="Check">${esc(L[k.n - 1] || '')}</td><td data-l="Result"><span class="tag ${k.result === 'supported' ? 'yes' : ''}">${esc(cap(k.result))}</span></td><td data-l="Why">${esc(k.why)}</td></tr>`).join('')}</tbody></table></article>
+    <article><h3>How well it covers each word</h3><table class="stack"><thead><tr><th style="width:24%">Word</th><th style="width:20%">Fit</th><th>Why</th></tr></thead><tbody>${arr(m.fit).map(f => { const p = props.find(x => x.id === f.id); return p ? `<tr><td data-l="Word"><b>${esc(name(p))}</b></td><td data-l="Fit">${{ direct: 'Direct', part: 'In part', none: 'Doesn’t fit' }[f.fit] || ''}</td><td data-l="Why">${esc(f.why)}</td></tr>` : ''; }).join('')}</tbody></table></article>
+    ${arr(m.uses).length ? `<article><h3>Further uses it may open</h3><ul>${m.uses.map(u => `<li>${esc(u)}</li>`).join('')}</ul></article>` : ''}<article><h3>Strongest rival reading</h3><p>${esc(m.other)}</p></article>`);
+  },
+  test() {
+    const t = steps.test; if (!t) return wrap(head('Test: what counts against the reading') + waiting('Runs after the model. It searches every text for passages that don’t fit.'));
+    return wrap(head({ holds: 'The reading holds in these texts', fails: 'The reading fails in these texts' }[t.result] || 'The reading holds only in part', esc(t.why)) + `<article><h3>Passages that count against it</h3><ul class="plain">${arr(t.against).map(x => { const tx = texts.find(y => y.id === x.text); return tx ? quote({ ...x, t: tx }, `<p>${esc(x.why)}</p>`) : ''; }).join('') || '<li>None found.</li>'}</ul></article>${t.changed ? `<article><h3>What changed because of the test</h3><p>${esc(t.changed)}</p></article>` : ''}<article><h3>Evidence still missing</h3><ul>${arr(t.gaps).map(g => `<li>${esc(g)}</li>`).join('')}</ul></article>`);
+  },
+  decide() {
+    const d = steps.decision, t = steps.test, r = d?.of === steps.model?.at && d ? d : t?.unit ? t : steps.model; if (!t) return wrap(head('You decide whether the reading stands') + waiting('Comes after the test.'));
+    return wrap(head(d ? `${mine() ? 'You' : 'The author'} ${d.status} this reading` : 'You decide whether the reading stands') + `<div class="two" style="margin-top:20px"><div class="node poles"><span><b>One side</b>${esc(cap(r.a))}</span><span><b>The other</b>${esc(cap(r.b))}</span></div><div class="node unit" style="border-radius:8px">${esc(r.unit)}</div></div>${d?.note ? `<p style="margin-top:16px"><b>Your reason:</b> ${esc(d.note)}</p>` : ''}<div class="row" style="margin-top:22px"><button class="go" data-do="conc">${d?.status === 'confirmed' ? 'Change it' : 'Confirm or correct'}</button><button data-do="rejconc">Reject</button></div>`);
+  },
+  carry() {
+    const c = steps.carry; if (!c) return wrap(head('Carry: what shifts in another field') + waiting(conc() ? 'Choose a field to compare with.' : 'Opens once you confirm the reading.') + (conc() ? '<div class="row" style="margin-top:16px"><button class="go" data-do="carry">Compare</button></div>' : ''));
+    return wrap(`<div class="row" style="justify-content:space-between">${head(esc(c.question), 'The question this comparison raises.')}<button data-do="carry">Compare another field</button></div><article><table class="stack"><thead><tr><th style="width:20%"></th><th>These texts</th><th>${esc(c.field)}</th></tr></thead><tbody>${arr(c.rows).map(r => `<tr><td data-l=""><b>${esc(r.what)}</b></td><td data-l="These texts">${esc(r.here)}</td><td data-l="${esc(c.field)}">${esc(r.there)}</td></tr>`).join('')}</tbody></table></article><article><h3>What the first field can take from it</h3><dl>${arr(c.takes).map(x => `<dt>${esc(x.point)}</dt><dd>${esc(x.why)}</dd>`).join('')}</dl></article><article><dl><dt>What changes meaning</dt><dd>${esc(c.shift)}</dd><dt>What is lost</dt><dd>${esc(c.lost)}</dd></dl></article>`);
+  }
+};
+const dropped = n => n ? `<p class="bad">${n} quotation${n > 1 ? 's were' : ' was'} left out because ${n > 1 ? 'they don’t' : 'it doesn’t'} match the text.</p>` : '';
+
+function impact(t, E) { // what the discourse loses without this text
+  const lose = [], half = [], only = []; for (const p of live()) { const r = arr(p.evidence).map(e => ({ ...e, v: E[e.ref] })).filter(e => e.v), mine = r.filter(e => e.v.t.id === t.id), rest = r.filter(e => e.v.t.id !== t.id); if (!mine.length) continue; only.push(p); if (!rest.length) lose.push(p); else if (['a', 'b'].some(s => r.some(e => e.side === s || e.side === 'both') && !rest.some(e => e.side === s || e.side === 'both'))) half.push(p); }
+  return { lose, half, only };
+}
+const list = p => p.map(x => x.word ? `“${esc(x.word)}”` : 'the latent contradiction').join(', ').replace(/, ([^,]*)$/, ' and $1');
+function without(t, E) { const i = impact(t, E); if (!live().length) return ''; if (!i.lose.length && !i.half.length) return i.only.length ? 'Nothing is lost: other texts carry both voices of every word it supports.' : 'It supports no proposal yet.'; return [i.lose.length && `${cap(list(i.lose))} would have no evidence.`, i.half.length && `${cap(list(i.half))} would keep only one voice.`].filter(Boolean).join(' '); }
+function detail(E) {
+  const p = props.find(x => x.id === sel), t = texts.find(x => x.id === sel);
+  if (p) { const tr = arr(steps.trace?.items).find(i => i.id === p.id); return `<div class="row"><h3 class="word" style="font-size:28px">${esc(name(p))}</h3><span class="tag ${p.status === 'confirmed' ? 'yes' : ''}">${p.status === 'proposed' ? 'Waits for you' : cap(p.status)}</span></div><div style="margin:16px 0">${voices(p, E)}</div>${tr ? `<dl><dt>What it answers</dt><dd>${esc(tr.answers)}</dd><dt>Recited or retold</dt><dd>${esc(cap(tr.manner))}</dd></dl>` : ''}<p style="margin-top:10px"><b>Other reading:</b> ${esc(p.other)}</p>`; }
+  if (t) { const P = live().filter(x => arr(x.evidence).some(e => E[e.ref]?.t.id === t.id)); return `<h3 style="font-size:24px">${esc(t.title)}</h3><p class="soft">${esc([t.author, t.date].filter(Boolean).join(', '))}</p><p style="margin:12px 0">${esc(t.contributed || '')}</p>${P.map(x => `<article style="border-color:var(--line)"><span class="word">${esc(name(x))}</span><div>${voices({ ...x, evidence: x.evidence.filter(e => E[e.ref]?.t.id === t.id) }, E)}</div></article>`).join('') || '<p class="soft">It supports no proposal yet.</p>'}`; }
+  return '<p class="soft">Choose a text or a word in the map to see its passages.</p>';
+}
+function informs(E) {
+  const T = texts.filter(isRead); if (!T.length) return '';
+  return wrap(head('How each text informs the discourse') + T.map(t => {
+    const v = arr(t.voices), k = x => v.filter(y => y.pull === x).length, one = k('one'), many = k('many'), i = impact(t, E);
+    return `<article><h3>${esc(t.title)}</h3><div class="two"><dl><dt>What it adds</dt><dd>${esc(t.contributed || 'Not joined yet.')}</dd><dt>Words it supports</dt><dd>${i.only.length ? cap(list(i.only)) : 'None yet'}</dd><dt>Without it</dt><dd>${without(t, E)}</dd></dl><div><div class="pull" style="--l:${one || .001}fr;--m:${v.length - one - many || .001}fr;--r:${many || .001}fr" role="img" aria-label="${one} passages pull toward one meaning, ${many} toward many"><i></i><i></i><i></i></div><div class="pl"><span>${one} of ${v.length} passages pull toward one shared meaning</span><span>${many} toward many meanings</span></div></div></div></article>`;
+  }).join('') + '<p class="sm soft">Bakhtin calls these pulls centripetal and centrifugal (pp. 270–273).</p>');
+}
+function edges() {
+  const w = $('#mapwrap'), g = $('#edges'); if (!w) return; const o = w.getBoundingClientRect(), E = evid(), R = id => { const e = document.getElementById('n-' + id); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, y: r.top - o.top + r.height / 2, h: r.height }; };
+  let s = ''; const line = (x1, y1, x2, y2, c, n, d = '', op = 1) => { const m = (x1 + x2) / 2; s += `<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="var(--${c})" stroke-width="${n}" stroke-dasharray="${d}" opacity="${op}"/>`; };
+  const C = R('con'), fit = Object.fromEntries(arr(steps.model?.fit).map(f => [f.id, f.fit])), P = live();
+  P.forEach((p, i) => {
+    const b = R(p.id); if (!b) return;
+    for (const t of texts) { if (out.has(t.id)) continue; const a = R(t.id), k = count(p, E, t.id), op = !sel || sel === p.id || sel === t.id || !['p', 't'].includes(sel[0]) ? 1 : .22; const y = a.y + (i - (P.length - 1) / 2) * Math.min(5, a.h / (P.length + 1)); if (k.a) line(a.r, y, b.l, b.y - 6, 'a', 1.5 + 1.8 * k.a, '', op); if (k.b) line(a.r, y + 1, b.l, b.y + 6, 'b', 1.5 + 1.8 * k.b, '', op); }
+    const k = count(p, E); if (C && (k.a || k.b) && ['direct', 'part'].includes(fit[p.id])) line(b.r, b.y, C.l, C.y + (i - (P.length - 1) / 2) * 14, 'ink', fit[p.id] === 'direct' ? 4 : 2, fit[p.id] === 'part' ? '5 5' : '', sel && sel[0] === 'p' && sel !== p.id ? .25 : .85);
+  });
+  const U = R('unit'); if (C && U) line(C.r, C.y, U.l, U.y, 'ink', 5);
+  g.innerHTML = s;
+}
+const ro = new ResizeObserver(() => edges());
+function draw() {
+  const n = next(); drawArch(n); drawBar(n);
+  $('#pick').innerHTML = studies.map(s => `<option value="${esc(s.id)}" ${s.id === sid ? 'selected' : ''}>${esc(s.title)}</option>`).join('') || '<option>No studies</option>';
+  $('#report').disabled = !texts.length;
+  if (view === 'map' && (!sel || ![...texts, ...props].some(x => x.id === sel))) sel = live()[0]?.id || texts[0]?.id || null;
+  const sc = $('#view .scroll')?.scrollLeft; $('#view').innerHTML = sid ? V[view]() : wrap(head('Read texts for concepts in formation', 'Bring texts on one question. The reader listens for words that carry two voices, looks for contradictions in the activity, and shows you where they meet. You confirm what stands.') + '<div class="row" style="margin-top:20px"><button class="go" data-do="study">New study</button></div>');
+  const m = $('#mapwrap'); if (m) { m.parentNode.scrollLeft = sc || 0; ro.disconnect(); ro.observe(m); edges(); }
+}
+function go(v) { view = V[v] ? v : 'map'; if (location.hash !== '#' + view) location.hash = view; draw(); $('#view').scrollIntoView({ block: 'nearest' }); }
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (V[v] && v !== view) { view = v; draw(); } });
+
+/* ---------- storage ---------- */
+const base = () => db.doc('studies/' + sid), step = async (k, d) => { steps[k] = { ...d, at: Date.now() }; await base().collection('steps').doc(k).set(steps[k]); };
+const clean = o => JSON.parse(JSON.stringify(o));
+const saveText = async t => { const { id, ...d } = t; await base().collection('texts').doc(id).set(clean(d)); };
+const saveProp = async p => { const { id, ...d } = p; await base().collection('proposals').doc(id).set(clean(d)); };
+async function raw(t) {
+  if (raws[t.id]) return raws[t.id]; if (t.excerpt) return raws[t.id] = T.index(''); const s = await db.collection(`studies/${sid}/texts/${t.id}/parts`).get();
+  const got = s.docs.map(d => [+d.id.slice(1), d.data().text]).sort((a, b) => a[0] - b[0]); if (got.length < t.parts) throw { say: `The full text of “${short(t)}” couldn’t be loaded. Try again.` };
+  return raws[t.id] = T.index(got.map(x => x[1]).join(''));
+}
+function openStudy(id) {
+  offs.forEach(f => f()); offs = []; sid = id; texts = []; props = []; steps = {}; raws = {}; out = new Set(); sel = null; loaded = new Set(); study = studies.find(s => s.id === id);
+  try { localStorage.setItem('study', id); } catch {}
+  const by = (a, b) => (a.order || 0) - (b.order || 0), sub = (n, f) => offs.push(base().collection(n).onSnapshot(s => { f(s.docs.map(d => ({ ...clean(d.data()), id: d.id }))); loaded.add(n); if (loaded.size > 2 && !busy) draw(); }, lost));
+  sub('texts', d => texts = d.sort(by)); sub('proposals', d => props = d.sort(by)); sub('steps', d => steps = Object.fromEntries(d.map(x => [x.id, x])));
+}
+const lost = () => { note = { err: 1, say: 'Your saved studies can’t be reached. Reload the page to try again.' }; drawBar(null); };
+
+/* ---------- running steps ---------- */
+const why = e => e?.say || ({ not_granted: 'Claude wasn’t allowed to run here. Reload the page and allow it to continue.', sampling_disabled: 'Claude isn’t available for this account.', rate_limited: e?.reason === 'usage_limit' ? 'You’ve reached your Claude usage limit. What has finished is saved; continue later.' : 'Too many requests at once. Wait a minute, then continue.', session_expired: 'Sign in to Claude again, then continue.', refused: 'Claude declined to read this text.', invalid_json: 'The answer came back incomplete. Run the step again.', prompt_too_large: 'There is too much material for one step. Use fewer or shorter texts.', quota_exceeded: 'Storage for this page is full. Remove a text and try again.' }[e?.code]) || 'Something went wrong. What has finished is saved; run the step again.';
+async function work(f) {
+  if (busy) return; if (!sample) { note = { err: 1, say: 'Reading needs Claude, which isn’t available in this view. Open the page on claude.ai while signed in.' }; return draw(); }
+  const t0 = Date.now(); note = null; busy = { say: 'Starting', ctl: new AbortController() }; draw();
+  const iv = setInterval(() => { const s = $('#secs'); if (s) s.textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
+  try { await f(); } catch (e) { if (e?.code !== 'cancelled') { note = { err: 1, say: why(e) }; console.error(e); } }
+  clearInterval(iv); busy = null; go(view);
+}
+const say = s => { busy.say = s; drawBar(); }, ask = (p, tier) => sample.json(p, { signal: busy.ctl.signal, modelTier: tier || 'default', cache: false });
+function check(items, ix, keep) { let bad = 0; const ok = []; const seen = new Set(); for (const x of arr(items)) { const f = T.find(ix, x?.quote); if (!f) { bad++; continue; } const k = f.s + '|' + str(x.word || x.a); if (seen.has(k)) continue; seen.add(k); ok.push({ ...keep(x), quote: str(x.quote).replace(/^["“]|["”]$/g, ''), page: f.page }); } return { ok, bad }; }
+
+async function readOne(t, i, n) {
+  const ix = await raw(t), segs = T.segments(ix.raw), of = n > 1 ? ` (text ${i + 1} of ${n})` : '';
+  let V1 = [], X1 = [], bv = 0, bx = 0, frame, act;
+  for (let k = 0; k < segs.length; k++) {
+    say(`Reading “${short(t)}”${of}${segs.length > 1 ? `, part ${k + 1} of ${segs.length}` : ''}, for voices and for tensions. This can take a few minutes.`);
+    const [l, x] = await Promise.all([ask(P.listen(t, segs[k])), ask(P.tension(t, segs[k]))]);
+    const a = check(l.voices, ix, v => ({ speaker: str(v.speaker), language: str(v.language), word: str(v.word), meaning: str(v.meaning), answers: str(v.answers), pull: ['one', 'many'].includes(v.pull) ? v.pull : 'none' }));
+    const b = check(x.strains, ix, v => ({ part: str(v.part), a: str(v.a), b: str(v.b), note: str(v.note), latent: !!v.latent }));
+    V1.push(...a.ok); X1.push(...b.ok); bv += a.bad; bx += b.bad; frame ||= { speaker: str(l.frame?.speaker), audience: str(l.frame?.audience), kind: str(l.frame?.kind) }; act ||= str(x.activity);
+  }
+  if (!V1.length) throw { say: `No quotation from “${short(t)}” matched its text, so nothing was saved. Run it again.` };
+  Object.assign(t, { voices: V1, strains: X1, dropV: bv, dropX: bx, frame, activity: act, joined: false }); await saveText(t);
+}
+async function readAll() { const u = unread(); for (let i = 0; i < u.length; i++) await readOne(u[i], i, u.length); if (view === 'texts' || view === 'map') view = 'listen'; }
+
+const strip = p => ({ id: p.id, word: p.word, a: p.a, b: p.b, status: p.status });
+async function join() {
+  say('Joining the readings: looking for words with two voices that fall on a contradiction.');
+  const E = evid(), fresh = unjoined(), use = texts.filter(isRead);
+  const pack = use.map(t => ({ text: t.id, title: t.title, date: t.date, activity: t.activity, voices: t.voices.map((v, i) => ({ ref: `${t.id}.v${i + 1}`, speaker: v.speaker, language: v.language, word: v.word, quote: v.quote, meaning: v.meaning })), strains: t.strains.map((v, i) => ({ ref: `${t.id}.x${i + 1}`, part: v.part, a: v.a, b: v.b, quote: v.quote, latent: v.latent })) }));
+  const r = await ask(P.join(pack, props.map(strip), fresh.map(t => t.id)), 'complex');
+  const ev = x => { const s = new Set(); return arr(x).filter(e => E[e?.ref] && ['a', 'b', 'both'].includes(e.side) && !s.has(e.ref) && s.add(e.ref)).map(e => ({ ref: e.ref, side: e.side })); };
+  let n = props.reduce((m, p) => Math.max(m, +p.id.slice(1) || 0), 0); const adds = [], news = [];
+  for (const x of arr(r.add)) { const p = props.find(q => q.id === x?.id); if (!p) continue; const more = ev(x.evidence).filter(e => !p.evidence.some(o => o.ref === e.ref)); if (more.length) { p.evidence = [...p.evidence, ...more]; adds.push(p); } }
+  for (const x of arr(r.new)) { let c = +x?.case; const e = ev(x?.evidence); if (![1, 2, 3, 4].includes(c) || ((c === 1 || c === 3) && !e.length)) continue; if (c === 1 && !str(x.word)) c = 3; n++; news.push({ id: 'p' + n, order: n, case: c, word: c === 3 ? '' : str(x.word), a: str(x.a), b: str(x.b), part: str(x.part), reading: str(x.reading), other: str(x.other), strength: str(x.strength) || 'Moderate', evidence: e, status: c === 1 || c === 3 ? 'proposed' : 'sorted', note: '' }); }
+  if (!props.length && !news.length) throw { say: 'The join found nothing it could support with passages. Add another text, or run it again.' };
+  for (const p of adds) await saveProp(p); for (const p of news) await saveProp(p); props = [...props, ...news];
+  for (const t of use) { const c = str(r.contributed?.[t.id]); if (!t.joined || c) { t.joined = true; if (c) t.contributed = c; await saveText(t); } }
+  view = 'join';
+}
+const packed = (E, ctx) => yes().map(p => ({ id: p.id, word: p.word || '(no word)', a: p.a, b: p.b, reading: p.reading, note: p.note, passages: refs(p, E, 1).map(e => ({ side: e.side, text: e.v.t.title, date: e.v.t.date, speaker: e.v.speaker, quote: e.v.quote, ...(ctx?.(e.v) || {}) })) }));
+async function trace() {
+  say('Tracing what each confirmed word is answering.'); for (const t of texts) await raw(t);
+  const r = await ask(P.trace(packed(evid(), v => { const c = T.around(raws[v.t.id], v.quote, 300); return c && { context: c.before + c.hit + c.after }; })), 'default');
+  const ids = yes().map(p => p.id); await step('trace', { sig: sig(), items: arr(r.items).filter(i => ids.includes(i?.id)).map(i => ({ id: i.id, answers: str(i.answers), manner: str(i.manner), why: str(i.why), type: str(i.type), movement: str(i.movement) })) }); view = 'trace';
+}
+async function model() {
+  say('Modeling the contradiction and its smallest unit. This step thinks longest.');
+  const r = await ask(P.model(packed(evid()).map(p => ({ ...p, trace: arr(steps.trace?.items).find(i => i.id === p.id) }))), 'complex'); if (!str(r.a) || !str(r.b) || !str(r.unit)) throw { code: 'invalid_json' };
+  await step('model', { sig: sig(), a: str(r.a), b: str(r.b), statement: str(r.statement), unit: str(r.unit), other: str(r.other), uses: arr(r.uses).map(String), checks: arr(r.checks).map(c => ({ n: +c.n, result: str(c.result), why: str(c.why) })), fit: arr(r.fit).map(f => ({ id: str(f.id), fit: str(f.fit), why: str(f.why) })) }); view = 'model';
+}
+async function test() {
+  const m = steps.model, all = []; let miss = [];
+  for (const [i, t] of texts.entries()) {
+    if (t.excerpt) { miss.push(`Only the quoted passages of “${short(t)}” are available, so it was not searched.`); continue; }
+    const ix = await raw(t); for (const s of T.segments(ix.raw)) { say(`Searching “${short(t)}” (text ${i + 1} of ${texts.length}) for passages against the reading.`); const r = await ask(P.against(t, s, m)); all.push(...check(r.against, ix, x => ({ why: str(x.why), text: t.id })).ok); if (str(r.missing)) miss.push(str(r.missing)); }
+  }
+  say('Weighing the reading against what was found.');
+  const { a, b, unit, statement, checks } = m, r = await ask(P.weigh({ a, b, unit, statement, checks }, all.map(({ quote, why, text }) => ({ text, quote, why })).concat(miss.map(x => ({ missing: x }))), packed(evid())), 'complex');
+  await step('test', { of: m.at, seen: texts.map(t => t.id), against: all, result: str(r.result), why: str(r.why), a: str(r.a) || a, b: str(r.b) || b, unit: str(r.unit) || unit, changed: str(r.changed), gaps: arr(r.gaps).map(String) }); view = 'test';
+}
+async function carry(field, material) {
+  say(`Comparing with ${field}.`); const { a, b, unit } = steps.decision, r = await ask(P.carry({ a, b, unit, words: yes().map(strip) }, field, material), 'default');
+  await step('carry', { of: steps.decision.at, field, rows: arr(r.rows).map(x => ({ what: str(x.what), here: str(x.here), there: str(x.there) })), takes: arr(r.takes).map(x => ({ point: str(x.point), why: str(x.why) })), shift: str(r.shift), lost: str(r.lost), question: str(r.question) }); view = 'carry';
+}
+
+/* ---------- report ---------- */
+function report() {
+  const E = evid(), r = reading(), L = [`# ${study?.title || 'Study'}`, study?.question, '## Texts', ...texts.map(t => `- **${t.title}**${t.author ? ', ' + t.author : ''}${t.date ? ', ' + t.date : ''}. ${t.contributed || ''} ${isRead(t) ? 'Without it: ' + without(t, E).replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"') : ''}`)];
+  L.push('## Proposals'); for (const p of props.filter(open)) { L.push(`### ${name(p)} (${p.status})`, `${cap(p.a)}, or ${p.b}. ${p.reading}`); for (const e of refs(p, E, 1)) L.push(`- ${{ a: 'One voice', b: 'The other voice', both: 'Both voices' }[e.side]}: “${e.v.quote}” (${[e.v.speaker, short(e.v.t), e.v.page && 'p. ' + e.v.page].filter(Boolean).join(', ')})`); L.push(`- Other reading: ${p.other}`); if (p.note) L.push(`- Note: ${p.note}`); const t = arr(steps.trace?.items).find(i => i.id === p.id); if (t) L.push(`- Answers: ${t.answers} (${t.manner}; ${t.type})`); }
+  if (r?.a) L.push(`## Contradiction and smallest unit (${conc() ? 'confirmed' : 'proposed'})`, `${cap(r.a)}, and ${r.b}.`, `Smallest unit: ${r.unit}`);
+  if (steps.test) L.push('## Test', steps.test.why, ...arr(steps.test.against).map(x => `- “${x.quote}” ${x.why}`), 'Evidence still missing:', ...arr(steps.test.gaps).map(g => `- ${g}`));
+  if (steps.carry) L.push(`## Carry: ${steps.carry.field}`, steps.carry.question, `What changes meaning: ${steps.carry.shift}`, `What is lost: ${steps.carry.lost}`);
+  return L.filter(Boolean).join('\n\n').replace(/\n\n- /g, '\n- ');
+}
+
+/* ---------- actions ---------- */
+let way = 'file'; function setWay(w) { way = w; document.querySelectorAll('[data-way]').forEach(b => b.classList.toggle('on', b.dataset.way === w)); $('#wfile').hidden = w !== 'file'; $('#wweb').hidden = w !== 'web'; $('#wpaste').hidden = w === 'file'; $('#wmeta').hidden = w === 'file'; $('#terr').textContent = ''; }
+function addText() { if (!sid) return $('#dstudy').showModal(); setWay('file'); $('#dtext').showModal(); }
+function carryOpen() { $('#cerr').textContent = ''; $('#dcarry').showModal(); }
+async function store(d) {
+  if (T.norm(d.text).length < 200) throw { say: `“${d.title}” has too little text to read.` }; if (d.text.length > 1400000) throw { say: `“${d.title}” is too long. Add the chapters you need as separate texts.` };
+  const n = [...texts.map(t => t.id), ...arr(steps.test?.seen)].reduce((m, t) => Math.max(m, +t.slice(1) || 0), 0) + 1, t = { id: 't' + n, order: n, title: d.title || 'Untitled', author: d.author || '', date: d.date || '', link: d.link || '', kind: d.kind, chars: d.text.length, parts: 0 };
+  const col = base().collection('texts').doc(t.id).collection('parts'); for (let i = 0; i < d.text.length; i += 60000) await col.doc('n' + t.parts++).set({ text: d.text.slice(i, i + 60000) });
+  await saveText(t); if (!texts.some(x => x.id === t.id)) texts.push(t); raws[t.id] = T.index(d.text);
+}
+let yesDo = null; function sure(q, l, f) { $('#dah').textContent = q; $('#askyes').textContent = l; yesDo = f; $('#dask').showModal(); }
+$('#askyes').onclick = async () => { $('#dask').close(); await safe(yesDo); };
+const safe = async f => { try { await f(); } catch (e) { note = { err: 1, say: e?.code === 'invalid_argument' ? 'You can view this study but not change it.' : why(e) }; console.error(e); } draw(); };
+async function decide(status, d) { const m = steps.model, r = d || (steps.test?.of === m.at ? steps.test : m); await step('decision', { of: m.at, status, a: r.a, b: r.b, unit: r.unit, note: r.note || '' }); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('close' in d) return b.closest('dialog').close(); if (d.way) return setWay(d.way); if (d.go) return go(d.go);
+  if (d.sel) { sel = d.sel; return draw(); } if (d.out) { out.has(d.out) ? out.delete(d.out) : out.add(d.out); return draw(); }
+  if (d.read) return work(() => readOne(texts.find(t => t.id === d.read), 0, 1));
+  if (d.st) { const p = props.find(x => x.id === d.p); p.status = d.st; p.decidedAt = Date.now(); return safe(() => saveProp(p)); }
+  if (d.fix) { editTarget = d.fix; const p = props.find(x => x.id === d.fix); $('#xword').value = p.word; $('#xa').value = p.a; $('#xb').value = p.b; $('#xnote').value = p.note || ''; return $('#dfix').showModal(); }
+  if (d.del) { const t = texts.find(x => x.id === d.del); return sure(`Remove “${t.title}”? Its passages leave every proposal.`, 'Remove text', async () => { for (const p of props) { const k = p.evidence.filter(x => !x.ref.startsWith(t.id + '.')); if (k.length !== p.evidence.length) { p.evidence = k; await saveProp(p); } } const c = base().collection('texts').doc(t.id); for (let i = 0; i < t.parts; i++) await c.collection('parts').doc('n' + i).delete(); await c.delete(); texts = texts.filter(x => x !== t); }); }
+  if (d.ctx) { const li = b.closest('li'), old = li.querySelector('.ctx'); if (old) return old.remove(); const box = document.createElement('div'); box.className = 'ctx'; box.textContent = 'Opening the text…'; li.append(box); raw(texts.find(t => t.id === d.ctx)).then(ix => { const c = T.around(ix, d.q); if (!c) return box.textContent = 'This passage couldn’t be found in the text.'; const m = document.createElement('mark'); m.textContent = c.hit; box.replaceChildren('…' + c.before, m, c.after + '…'); }).catch(x => box.textContent = why(x)); return; }
+  if (d.do === 'add') return addText(); if (d.do === 'study') return $('#dstudy').showModal(); if (d.do === 'carry') return carryOpen();
+  if (d.do === 'conc') { const r = steps.decision?.of === steps.model.at ? steps.decision : steps.test; $('#ca').value = r.a; $('#cb').value = r.b; $('#cu').value = r.unit; $('#cnote').value = r.note || ''; return $('#dconc').showModal(); }
+  if (d.do === 'rejconc') return safe(() => decide('rejected'));
+});
+$('#pick').onchange = e => { openStudy(e.target.value); go('map'); };
+$('#newstudy').onclick = () => $('#dstudy').showModal();
+const form = (id, f) => $(id).addEventListener('submit', async e => { e.preventDefault(); const b = e.submitter; if (b) b.disabled = true; try { await f(e.target); } finally { if (b) b.disabled = false; } });
+form('#fstudy', async f => { const s = { title: $('#sname').value.trim(), question: $('#sq').value.trim(), created: Date.now() }; if (!s.title) return; await safe(async () => { if (!db) throw { say: 'Studies can’t be saved in this view. Open the page on claude.ai while signed in.' }; const r = await db.collection('studies').add(s); if (!studies.some(x => x.id === r.id)) studies.push({ ...s, id: r.id }); openStudy(r.id); view = 'map'; }); f.reset(); $('#dstudy').close(); });
+form('#ftext', async f => {
+  const err = $('#terr'); err.className = 'soft'; const tell = s => err.textContent = s; const fails = [];
+  try {
+    if (way === 'file') { const fs = [...$('#files').files]; if (!fs.length) throw { say: 'Choose at least one file.' }; for (const x of fs) try { tell(`Opening ${x.name}`); await store(await T.file(x, s => tell(`${x.name}: ${s}`))); } catch (e) { console.error(e); fails.push(e.say || (e.code ? why(e) : e.message)); } if (fails.length) throw { say: fails.join(' ') }; }
+    else { const link = way === 'web' ? $('#tlink').value.trim() : ''; let title = $('#ttitle').value.trim(); if (way === 'web' && !link) throw { say: 'Add the link.' }; if (!$('#tbody').value.trim()) throw { say: way === 'web' ? 'Paste the page’s text below the link.' : 'Paste the text.' }; tell('Saving'); await store({ title: title || $('#tbody').value.trim().split('\n')[0].slice(0, 80), text: $('#tbody').value.trim(), author: $('#tauthor').value.trim(), date: $('#tdate').value.trim(), link, kind: way === 'web' ? 'Web page' : 'Pasted text' }); }
+    f.reset(); err.textContent = ''; $('#dtext').close(); draw();
+  } catch (e) { err.className = 'bad'; err.textContent = e.say || (e.code ? why(e) : e.message); draw(); }
+});
+form('#ffix', async () => { const p = props.find(x => x.id === editTarget); Object.assign(p, { word: $('#xword').value.trim(), a: $('#xa').value.trim(), b: $('#xb').value.trim(), note: $('#xnote').value.trim(), status: 'confirmed', decidedAt: Date.now() }); p.case = p.word ? 1 : 3; $('#dfix').close(); await safe(() => saveProp(p)); });
+form('#fconc', async () => { $('#dconc').close(); await safe(() => decide('confirmed', { a: $('#ca').value.trim(), b: $('#cb').value.trim(), unit: $('#cu').value.trim(), note: $('#cnote').value.trim() })); });
+$('#cwhich').onchange = e => $('#cother').hidden = e.target.value === 'home';
+form('#fcarry', async () => { const o = $('#cwhich').value === 'other', f = o ? $('#cfield').value.trim() : 'Home care (Engeström)', m = o ? $('#cmat').value.trim() : P.home; if (!f || m.length < 100) return $('#cerr').textContent = 'Name the field and paste some material about it.'; if (!conc()) return $('#cerr').textContent = 'Confirm the reading first.'; $('#dcarry').close(); work(() => carry(f, m.slice(0, 150000))); });
+$('#report').onclick = () => { $('#rtext').textContent = report(); $('#rsave').hidden = !saver; $('#drep').showModal(); };
+$('#rcopy').onclick = async e => { try { await navigator.clipboard.writeText($('#rtext').textContent); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Select the text to copy'; } setTimeout(() => e.target.textContent = 'Copy text', 2500); };
+$('#rsave').onclick = () => saver.save({ filename: (study?.title || 'report').replace(/[^\w ]+/g, '').slice(0, 60) + '.md', data: new Blob([$('#rtext').textContent], { type: 'text/markdown' }) }).catch(() => {});
+
+/* what is typed survives a new version of the page */
+{ const F = [...document.querySelectorAll('dialog input:not([type=file]),dialog textarea,dialog select')], hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ v: F.map(e => [e.id, e.value]), d: document.querySelector('dialog[open]')?.id, way }));
+  hot?.ready?.(d => { if (!d?.v) return; for (const [i, x] of d.v) { const e = document.getElementById(i); if (e) e.value = x; } if (d.way) setWay(d.way); $('#cother').hidden = $('#cwhich').value === 'home'; }); }
+
+/* ---------- start ---------- */
+(async () => {
+  const h = location.hash.slice(1); if (V[h]) view = h; const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : null;
+  use('sample')?.then(s => sample = s); use('downloads')?.then(s => saver = s); db = window.LOCAL_DB ? await window.LOCAL_DB : await use('db');
+  if (!db) { note = { err: 1, say: 'Your studies can’t be opened in this view. Open the page on claude.ai while signed in.' }; return draw(); }
+  const slow = setTimeout(() => { $('#bar p').textContent = 'Still trying to reach your studies.'; }, 10000);
+  db.collection('studies').onSnapshot(s => {
+    if (!s.metadata.fromCache || s.docs.length) clearTimeout(slow); studies = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => (a.created || 0) - (b.created || 0)); study = studies.find(x => x.id === sid);
+    if (!sid && studies.length) { let last; try { last = localStorage.getItem('study'); } catch {} openStudy(studies.some(x => x.id === last) ? last : studies.at(-1).id); } else if (!busy && (!s.metadata.fromCache || sid) && (!sid || loaded.size > 2)) draw();
+  }, lost);
+})();
+}
+
+</script>
+</body></html>
